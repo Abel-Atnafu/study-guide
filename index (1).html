@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Study Guide — Model Exam 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f0b;--surface:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);
+  --text:#e8ede4;--text2:#96a090;--text3:#5a6054;
+  --phys:#e8703a;--math:#5b90e8;--bio:#6cc87a;
+  --phys-dim:rgba(232,112,58,0.12);--math-dim:rgba(91,144,232,0.12);--bio-dim:rgba(108,200,122,0.12);
+  --yellow:#f0c040;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-font-smoothing:antialiased;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(ellipse at 10% 0%,rgba(232,112,58,0.06) 0%,transparent 50%),
+                   radial-gradient(ellipse at 90% 100%,rgba(91,144,232,0.05) 0%,transparent 50%);
+  background-attachment:fixed;}
+.wrap{max-width:900px;margin:0 auto;padding:28px 16px 100px;}
+
+/* ── HERO ── */
+.hero{margin-bottom:32px;}
+.kicker{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text3);
+  text-transform:uppercase;margin-bottom:10px;}
+.hero-title{font-size:clamp(40px,8vw,68px);font-weight:800;line-height:0.92;letter-spacing:-0.03em;margin-bottom:12px;}
+.hero-title .acc{color:var(--yellow);}
+.hero-sub{font-size:13px;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:20px;}
+.stat-row{display:flex;gap:10px;flex-wrap:wrap;}
+.stat-pill{padding:7px 14px;border-radius:20px;font-family:'JetBrains Mono',monospace;font-size:11px;
+  border:0.5px solid var(--border);background:var(--surface);backdrop-filter:blur(8px);}
+.stat-pill .v{font-weight:600;}
+.stat-pill.p{color:var(--phys);}
+.stat-pill.m{color:var(--math);}
+.stat-pill.b{color:var(--bio);}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:6px;margin-bottom:24px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:9px 18px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;
+  border:0.5px solid var(--border);background:var(--surface);color:var(--text2);
+  letter-spacing:0.4px;transition:all .15s;}
+.tab:hover{color:var(--text);}
+.tab.tp{border-color:var(--phys);}.tab.tp.on{background:var(--phys);color:#fff;border-color:var(--phys);}
+.tab.tm{border-color:var(--math);}.tab.tm.on{background:var(--math);color:#fff;border-color:var(--math);}
+.tab.tb{border-color:var(--bio);}.tab.tb.on{background:var(--bio);color:#0d0f0b;border-color:var(--bio);}
+.tab.tall{color:var(--text);}.tab.tall.on{background:var(--text);color:var(--bg);}
+
+/* ── PANELS ── */
+.panel{display:none;animation:up .2s ease;}
+.panel.on{display:block;}
+@keyframes up{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── ACCORDION ── */
+.acc-block{margin-bottom:10px;border-radius:10px;border:0.5px solid var(--border);overflow:hidden;}
+.acc-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;
+  background:var(--surface);transition:background .12s;}
+.acc-head:hover{background:rgba(255,255,255,0.06);}
+.acc-badge{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.2px;
+  text-transform:uppercase;padding:3px 8px;border-radius:3px;flex-shrink:0;}
+.acc-title{flex:1;font-size:13.5px;font-weight:600;}
+.acc-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);white-space:nowrap;}
+.acc-chevron{font-size:11px;color:var(--text3);transition:transform .2s;flex-shrink:0;}
+.acc-block.open .acc-chevron{transform:rotate(90deg);}
+.acc-body{display:none;padding:18px 18px 20px;}
+.acc-block.open .acc-body{display:block;}
+
+/* ── CONTENT COMPONENTS ── */
+.section-title{font-family:'Lora',serif;font-size:22px;font-weight:600;margin-bottom:10px;line-height:1.2;}
+.section-title.phys{color:var(--phys);}
+.section-title.math{color:var(--math);}
+.section-title.bio{color:var(--bio);}
+
+.sub-head{font-size:13px;font-weight:600;margin:14px 0 6px;letter-spacing:0.3px;}
+
+.prose{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:10px;font-family:'Lora',serif;}
+
+.formula{background:rgba(255,255,255,0.04);border:0.5px solid var(--border);
+  border-left:2.5px solid var(--acc-color,var(--text));
+  border-radius:0 8px 8px 0;padding:12px 14px;margin:10px 0;
+  font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.75;color:var(--text);}
+.formula .key{color:var(--acc-color,var(--yellow));font-weight:500;}
+
+.blist{list-style:none;margin:6px 0 10px;}
+.blist li{font-size:13px;color:var(--text2);padding:4px 0 4px 20px;position:relative;
+  line-height:1.55;font-family:'Lora',serif;}
+.blist li::before{content:'→';position:absolute;left:0;color:var(--acc-color,var(--text3));
+  font-size:10px;top:6px;font-family:'JetBrains Mono',monospace;}
+.blist li strong{color:var(--text);font-family:'Syne',sans-serif;}
+
+.trap{background:rgba(240,192,64,0.08);border:0.5px solid rgba(240,192,64,0.3);
+  border-radius:8px;padding:10px 14px;margin:10px 0;
+  font-size:12px;color:rgba(240,192,64,0.9);font-family:'Lora',serif;font-style:italic;line-height:1.6;}
+.trap::before{content:'⚠ ';font-style:normal;}
+
+.divider{height:0.5px;background:var(--border);margin:16px 0;}
+
+/* ── PRACTICE BOX ── */
+.pbox{background:rgba(255,255,255,0.025);border:0.5px solid rgba(255,255,255,0.1);
+  border-radius:8px;margin-top:16px;overflow:hidden;}
+.pbox-head{padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:9.5px;
+  letter-spacing:1.4px;text-transform:uppercase;background:rgba(255,255,255,0.04);
+  border-bottom:0.5px solid rgba(255,255,255,0.07);}
+.pbox-q{padding:8px 14px;border-bottom:0.5px solid rgba(255,255,255,0.05);
+  font-size:12.5px;color:var(--text2);line-height:1.55;font-family:'Lora',serif;}
+.pbox-q:last-child{border-bottom:none;}
+.pbox-q .n{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);margin-right:6px;}
+
+/* ── OVERVIEW GRID ── */
+.ov-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px;}
+@media(max-width:520px){.ov-grid{grid-template-columns:1fr;}}
+.ov-card{padding:16px;border-radius:10px;border:0.5px solid var(--border);background:var(--surface);}
+.ov-label{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;
+  letter-spacing:1.5px;margin-bottom:6px;}
+.ov-num{font-family:'Lora',serif;font-size:38px;font-weight:600;line-height:1;margin-bottom:4px;}
+.ov-desc{font-size:11.5px;color:var(--text2);line-height:1.5;}
+
+.day-plan{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;}
+@media(max-width:520px){.day-plan{grid-template-columns:1fr;}}
+.day-card{background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:12px;}
+.day-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);
+  text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px;}
+.day-body{font-size:12px;color:var(--text2);line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <div class="kicker">Model Exam 4 · Apr 22–24 · Ethiopian National Exam Prep</div>
+  <h1 class="hero-title">Deep<br><span class="acc">Study Guide</span></h1>
+  <div class="hero-sub">Built from your G9–G12 textbooks · Physics · Mathematics · Biology</div>
+  <div class="stat-row">
+    <span class="stat-pill p">Physics <span class="v">60.4 → 75+</span></span>
+    <span class="stat-pill m">Math <span class="v">55.5 → 75+</span></span>
+    <span class="stat-pill b">Biology <span class="v">54.6 → 75+</span></span>
+    <span class="stat-pill">100 Bio Qs + 60 Math Qs + Physics paper</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab tall on" onclick="show('ov',this)">Overview</button>
+  <button class="tab tp" onclick="show('ph',this)">Physics</button>
+  <button class="tab tm" onclick="show('mt',this)">Mathematics</button>
+  <button class="tab tb" onclick="show('bi',this)">Biology</button>
+</div>
+
+<!-- ═══ OVERVIEW ══════════════════════════════════════════════════════════ -->
+<div class="panel on" id="panel-ov">
+  <div class="ov-grid">
+    <div class="ov-card">
+      <div class="ov-label" style="color:var(--phys)">Physics</div>
+      <div class="ov-num" style="color:var(--phys)">5</div>
+      <div class="ov-desc">Units covered:<br>G12 Electromagnetism + Electronics<br>G11 Heat & Nuclear<br>G10 Elasticity</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label" style="color:var(--math)">Mathematics</div>
+      <div class="ov-num" style="color:var(--math)">60</div>
+      <div class="ov-desc">Questions · Stats(7) Calculus(6) Geometry(10) are the top 3 priorities — 23/60 marks right there.</div>
+    </div>
+    <div class="ov-card">
+      <div class="ov-label" style="color:var(--bio)">Biology</div>
+      <div class="ov-num" style="color:var(--bio)">100</div>
+      <div class="ov-desc">Questions across 8 units G9–G12. G10 units alone = 32Q. Master those first.</div>
+    </div>
+  </div>
+  <div style="background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
+    <div style="font-size:13px;font-weight:600;margin-bottom:12px;">3-Day Battle Plan</div>
+    <div class="day-plan">
+      <div class="day-card">
+        <div class="day-label">Apr 22 · Day 1</div>
+        <div class="day-body"><strong style="color:var(--phys)">Physics:</strong> G12 Electromagnetism + Electronics<br><br><strong style="color:var(--math)">Math:</strong> Calculus (6Q) + Sequences (4Q) = 10 guaranteed marks</div>
+      </div>
+      <div class="day-card">
+        <div class="day-label">Apr 23 · Day 2</div>
+        <div class="day-body"><strong style="color:var(--phys)">Physics:</strong> G11 Heat & Nuclear + G10 Elasticity<br><br><strong style="color:var(--math)">Math:</strong> Statistics (7Q) + Geometry (10Q)</div>
+      </div>
+      <div class="day-card">
+        <div class="day-label">Apr 24 · Day 3</div>
+        <div class="day-body"><strong style="color:var(--math)">Math:</strong> Remaining (LP, Matrices, Circle)<br><br><strong style="color:var(--bio)">Biology:</strong> All 8 units — use this guide, cheat-sheet pass</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PHYSICS ═══════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-ph">
+
+  <div class="acc-block" style="--acc-color:var(--phys)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--phys-dim);color:var(--phys)">G12 · U4</span>
+      <span class="acc-title">Electromagnetism</span>
+      <span class="acc-meta">Transformers · Induction · Faraday</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title phys">Magnets, Fields & Current</div>
+      <ul class="blist">
+        <li>Like poles repel; unlike attract. Magnetic poles always come in pairs — you can never isolate a monopole.</li>
+        <li>Earth's geographic North = magnetic South pole. Compass needles point toward it.</li>
+        <li>Electromagnets: lose magnetism when current is off. Permanent magnets: retain for very long time.</li>
+        <li>Field lines: exit N, enter S, never cross, closer = stronger field. Form closed loops inside magnet.</li>
+      </ul>
+      <div class="formula">
+        <span class="key">Ampere's Law — straight wire:</span><br>
+        B = μ₀I / (2πr)<br>
+        μ₀ = 4π × 10⁻⁷ T·m/A &nbsp;|&nbsp; r = distance from wire<br><br>
+        <span class="key">Force on current in B field:</span><br>
+        F = BIL sinθ &nbsp;&nbsp;(θ = angle between current and B)<br><br>
+        <span class="key">Solenoid (N turns, length L):</span><br>
+        B = μ₀(N/L)I
+      </div>
+      <div class="sub-head">Electromagnetic Induction & Faraday's Law</div>
+      <p class="prose">A changing magnetic flux through a conductor induces an EMF. No change = no EMF. This powers generators, transformers and microphones.</p>
+      <div class="formula">
+        <span class="key">Magnetic flux:</span><br>
+        Φ = B × A × cosθ &nbsp;&nbsp;(Weber, Wb)<br><br>
+        <span class="key">Faraday's Law:</span><br>
+        EMF = −N × (ΔΦ/Δt)<br>
+        N = coil turns | negative sign = Lenz's Law<br><br>
+        <span class="key">Lenz's Law:</span><br>
+        Induced current opposes the change causing it (energy conservation)<br><br>
+        <span class="key">Moving conductor:</span><br>
+        EMF = BLv sinθ &nbsp;&nbsp;(L = length, v = speed)
+      </div>
+      <div class="trap">EMF depends on RATE of flux change, not flux itself. Stationary in a field → zero EMF. Spinning fast → large EMF.</div>
+      <div class="sub-head">Transformers</div>
+      <p class="prose">A transformer transfers energy between circuits via EM induction. Requires AC — DC produces no changing flux.</p>
+      <div class="formula">
+        <span class="key">Turns ratio:</span><br>
+        Np/Ns = Vp/Vs = Is/Ip<br><br>
+        Step-up: Ns > Np → Vs > Vp (voltage increases, current decreases)<br>
+        Step-down: Ns < Np → Vs < Vp (voltage decreases, current increases)<br><br>
+        <span class="key">Efficiency:</span> η = (Vs × Is)/(Vp × Ip) × 100% &nbsp;&nbsp;(ideal ≈ 98%)
+      </div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--phys)">Practice — Electromagnetism</div>
+        <div class="pbox-q"><span class="n">1.</span> A wire carries 10 A. Find B at 5 cm. (μ₀ = 4π×10⁻⁷)</div>
+        <div class="pbox-q"><span class="n">2.</span> 200-turn coil: flux changes 0.5→0.1 Wb in 0.2 s. Find EMF and induced current if R = 2Ω.</div>
+        <div class="pbox-q"><span class="n">3.</span> Transformer: Np=500, Ns=5000, Vp=220V. Find Vs, state type, find Is if Ip=2A.</div>
+        <div class="pbox-q"><span class="n">4.</span> X-ray unit: Vp=120V, Np=50, output=100kV. Find Ns. If Ip=10A, find Is.</div>
+        <div class="pbox-q"><span class="n">5.</span> Coil: 100 turns, flux change rate 0.04 Wb/s. Find EMF. If R=0.08Ω, find current.</div>
+        <div class="pbox-q"><span class="n">6.</span> State Lenz's law. Why does it confirm energy conservation?</div>
+        <div class="pbox-q"><span class="n">7.</span> 40-turn coil, area 200 cm², B=2 Wb/m². Rotates from 30° to 90° to field in 0.2s. Find EMF.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--phys)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--phys-dim);color:var(--phys)">G12 · U5</span>
+      <span class="acc-title">Basics of Electronics</span>
+      <span class="acc-meta">Semiconductors · Diodes · Transistors · Logic</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title phys">Semiconductors</div>
+      <div class="formula">
+        <span class="key">N-type:</span> doped with Group V (P, As, Sb) → extra electron → electron majority carriers → donor atoms<br>
+        <span class="key">P-type:</span> doped with Group III (B, Al, Ga) → hole → hole majority carriers → acceptor atoms<br><br>
+        Intrinsic: pure Si or Ge (equal electrons and holes)<br>
+        Extrinsic: doped — either N-type or P-type<br><br>
+        Barrier potential: ~0.7V (Si), ~0.3V (Ge)
+      </div>
+      <div class="sub-head">P-N Junction Diode</div>
+      <ul class="blist">
+        <li><strong>Depletion region:</strong> forms at junction when electrons and holes recombine — acts as barrier.</li>
+        <li><strong>Forward bias:</strong> P connected to (+) → depletion narrows → low resistance → current flows freely once V > cut-in.</li>
+        <li><strong>Reverse bias:</strong> P connected to (−) → depletion widens → high resistance → almost zero current.</li>
+        <li><strong>Breakdown voltage:</strong> if reverse voltage too high, current surges suddenly.</li>
+        <li><strong>LED:</strong> forward biased, emits photons when electrons cross junction. Colour depends on material.</li>
+        <li><strong>Photodiode:</strong> reverse biased, converts incoming photons to current (photocurrent).</li>
+      </ul>
+      <div class="sub-head">Rectification</div>
+      <div class="formula">
+        <span class="key">Half-wave (1 diode):</span> only positive half-cycles → pulsating DC, 50% efficiency<br><br>
+        <span class="key">Full-wave bridge (4 diodes D1–D4):</span><br>
+        Positive half: D1, D2 conduct | D3, D4 reverse biased<br>
+        Negative half: D3, D4 conduct | D1, D2 reverse biased<br>
+        → both half-cycles flow through load in SAME direction<br>
+        Output frequency = 2 × input frequency<br><br>
+        <span class="key">Capacitor smoothing:</span> charges to peak → discharges between peaks → nearly constant DC
+      </div>
+      <div class="sub-head">Transistors (BJT)</div>
+      <div class="formula">
+        <span class="key">NPN:</span> N-P-N layers. Emitter-base = forward biased. Collector-base = reverse biased.<br>
+        <span class="key">PNP:</span> P-N-P layers. Biasing reversed.<br><br>
+        IE = IB + IC &nbsp;&nbsp;(emitter = base + collector)<br>
+        Base: lightly doped, very thin → most carriers pass through to collector<br><br>
+        <span class="key">Current gain (β):</span> β = IC / IB &nbsp;&nbsp;(typical 50–300)<br>
+        IC = β × IB<br><br>
+        Configurations:<br>
+        Common-Emitter (CE): both voltage AND current gain → most used<br>
+        Common-Base (CB): voltage gain only<br>
+        Common-Collector (CC): current gain only
+      </div>
+      <div class="trap">The BASE current controls COLLECTOR current. Small IB → large IC. That's amplification. The CE configuration is the most tested.</div>
+      <div class="sub-head">Logic Gates — Full Truth Tables</div>
+      <div class="formula">
+        <span class="key">OR gate (y = A+B):</span> 0,0→0 | 1,0→1 | 0,1→1 | 1,1→1<br>
+        <span class="key">AND gate (y = A·B):</span> 0,0→0 | 1,0→0 | 0,1→0 | 1,1→1<br>
+        <span class="key">NOT gate (y = Ā):</span> 0→1 | 1→0 (inverter)<br>
+        <span class="key">NAND (y = Ā·B̄):</span> 0,0→1 | 1,0→1 | 0,1→1 | 1,1→0<br>
+        <span class="key">NOR (y = Ā+B̄):</span> 0,0→1 | 1,0→0 | 0,1→0 | 1,1→0<br><br>
+        NAND and NOR = universal gates (any other gate can be built from them)
+      </div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--phys)">Practice — Electronics</div>
+        <div class="pbox-q"><span class="n">1.</span> Transistor: β=250, IB=20μA. Find IC and IE.</div>
+        <div class="pbox-q"><span class="n">2.</span> Si doped with boron → what type? With arsenic → what type? Why?</div>
+        <div class="pbox-q"><span class="n">3.</span> Explain forward vs reverse bias. What is the cut-in voltage for Si and Ge?</div>
+        <div class="pbox-q"><span class="n">4.</span> Full-wave rectifier input = 50 Hz. What is output frequency? Why?</div>
+        <div class="pbox-q"><span class="n">5.</span> Fill truth table for NAND with all 4 input combinations.</div>
+        <div class="pbox-q"><span class="n">6.</span> Transistor: IC=5mA, IB=25μA. Find β. New IB=30μA → find new IC.</div>
+        <div class="pbox-q"><span class="n">7.</span> What is the function of a capacitor in a full-wave rectifier circuit?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--phys)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--phys-dim);color:var(--phys)">G11 · U5</span>
+      <span class="acc-title">Heat Conduction & Calorimetry</span>
+      <span class="acc-meta">Q=mcΔT · Expansion · Latent heat</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title phys">Heat Transfer & Calorimetry</div>
+      <p class="prose">Heat (Q) is energy in transit from hot to cold due to temperature difference. It's NOT internal energy or temperature itself.</p>
+      <div class="formula">
+        <span class="key">First Law:</span> ΔU = Q − W (internal energy = heat in − work done by system)<br><br>
+        <span class="key">Conduction:</span> molecular collisions (solids). Rate ∝ kA(ΔT)/d<br>
+        <span class="key">Convection:</span> fluid movement (liquids + gases)<br>
+        <span class="key">Radiation:</span> EM waves, needs NO medium. P = σAT⁴ (σ = 5.67×10⁻⁸ W/m²K⁴)<br><br>
+        <span class="key">Specific heat:</span> Q = mcΔT<br>
+        c(water)=4186 | c(Al)=900 | c(Fe)=448 | c(Pb)=128 | c(Cu)=385 J/kg°C<br><br>
+        <span class="key">Calorimetry:</span> heat lost = heat gained → m₁c₁ΔT₁ = m₂c₂ΔT₂<br><br>
+        <span class="key">Latent heat:</span> Q = mL (temperature CONSTANT during phase change)<br>
+        Lf = 3.34×10⁵ J/kg (melting ice) | Lv = 2.26×10⁶ J/kg (boiling water)<br><br>
+        <span class="key">Linear expansion:</span> ΔL = L₀αΔT<br>
+        <span class="key">Area:</span> ΔA = A₀βΔT (β=2α) &nbsp;&nbsp;<span class="key">Volume:</span> ΔV = V₀γΔT (γ=3α)
+      </div>
+      <div class="trap">During melting or boiling, temperature does NOT change. All Q goes into the phase change. Students always miss this in multi-step calorimetry problems.</div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--phys)">Practice — Heat</div>
+        <div class="pbox-q"><span class="n">1.</span> 600g lead, 20→100°C. c=128 J/kg°C. Find Q.</div>
+        <div class="pbox-q"><span class="n">2.</span> Steel bridge: L₀=20m, gap=4cm, α=1.1×10⁻⁵/°C, T₀=20°C. Find buckling temperature.</div>
+        <div class="pbox-q"><span class="n">3.</span> 200g water at 80°C + 300g at 20°C. Find final temperature.</div>
+        <div class="pbox-q"><span class="n">4.</span> Heat needed to convert 0.5kg ice at 0°C → steam at 100°C. (Give each step separately.)</div>
+        <div class="pbox-q"><span class="n">5.</span> 50kg steel falls 50m. 50% KE → heat. Find ΔT. c=448 J/kg°C.</div>
+        <div class="pbox-q"><span class="n">6.</span> Explain why metal feels colder than wood at same room temperature.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--phys)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--phys-dim);color:var(--phys)">G11 · U7</span>
+      <span class="acc-title">Nuclear Physics</span>
+      <span class="acc-meta">Half-life · Decay equations · Fission/Fusion</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title phys">The Nucleus & Radioactivity</div>
+      <div class="formula">
+        <span class="key">Notation:</span> ᴬ_Z X &nbsp;(A=mass number, Z=atomic number)<br>
+        Isotopes: same Z, different A (e.g. ¹H, ²H, ³H)<br><br>
+        <span class="key">Binding energy:</span> E = Δm × c² &nbsp;(Δm = mass defect)<br>
+        1 amu = 931.5 MeV &nbsp;|&nbsp; Higher BE/nucleon = more stable<br>
+        Fe-56 has highest BE/nucleon ≈ 8.8 MeV (most stable element)<br><br>
+        <span class="key">Alpha decay:</span> A→A-4, Z→Z-2 (emits ⁴₂He)<br>
+        <span class="key">Beta-minus:</span> A unchanged, Z→Z+1 (emits e⁻ + antineutrino)<br>
+        <span class="key">Gamma:</span> no change in A or Z (releases energy from excited nucleus)<br><br>
+        Penetration: α (paper) < β (aluminium) < γ (lead)<br>
+        Ionisation: α (high) > β > γ (low)<br><br>
+        <span class="key">Half-life formula:</span><br>
+        N = N₀ × (½)^(t/T½) &nbsp;&nbsp;OR&nbsp;&nbsp; N = N₀e^(−λt)<br>
+        λ = 0.693/T½ &nbsp;|&nbsp; After n half-lives: N = N₀/2ⁿ<br>
+        n=1: 50% | n=2: 25% | n=3: 12.5% | n=4: 6.25%
+      </div>
+      <div class="trap">Exam often asks amount REMAINING not decayed. 25% remaining = 75% decayed. Check the question carefully. Also: activity A = λN, so activity also halves each half-life.</div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--phys)">Practice — Nuclear</div>
+        <div class="pbox-q"><span class="n">1.</span> Sr-90 T½=38.1yr, start 2mg. Amount remaining after 114.3 years?</div>
+        <div class="pbox-q"><span class="n">2.</span> Write alpha decay of U-238 (Z=92). Identify daughter.</div>
+        <div class="pbox-q"><span class="n">3.</span> Write beta-minus decay of C-14 (Z=6). Identify daughter.</div>
+        <div class="pbox-q"><span class="n">4.</span> O-16 binding energy: mass=15.9949amu, mp=1.00728, mn=1.00867. (1amu=931.5MeV)</div>
+        <div class="pbox-q"><span class="n">5.</span> Compare fission vs fusion: which powers the Sun? Which needs more temperature?</div>
+        <div class="pbox-q"><span class="n">6.</span> Ra-226 T½=1590yr. Find activity of 1g. (Avogadro = 6.022×10²³)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--phys)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--phys-dim);color:var(--phys)">G10 · U3</span>
+      <span class="acc-title">Elasticity & Static Equilibrium</span>
+      <span class="acc-meta">Hooke's Law · Young's Modulus · Torque</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title phys">Elasticity & Equilibrium</div>
+      <div class="formula">
+        <span class="key">Hooke's Law:</span> F = kx &nbsp;(k=spring constant N/m, x=extension m)<br>
+        Elastic PE: PE = ½kx²<br><br>
+        <span class="key">Stress:</span> σ = F/A &nbsp;(Pa = N/m²)<br>
+        <span class="key">Strain:</span> ε = ΔL/L₀ &nbsp;(dimensionless)<br>
+        <span class="key">Young's Modulus:</span> E = σ/ε = FL₀/(AΔL) &nbsp;(Pa)<br>
+        Steel: ~2×10¹¹ Pa | Rubber: ~10⁶ Pa<br><br>
+        <span class="key">Equilibrium Conditions:</span><br>
+        1) ΣF = 0 &nbsp;(ΣFx=0 AND ΣFy=0) — no translation<br>
+        2) Στ = 0 — no rotation (about ANY chosen pivot)<br><br>
+        <span class="key">Torque:</span> τ = F × d &nbsp;(d = perpendicular distance from pivot)
+      </div>
+      <div class="trap">Choose your pivot where an unknown force acts → that force produces zero torque → it disappears from your equation. Always draw a free-body diagram first.</div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--phys)">Practice — Elasticity</div>
+        <div class="pbox-q"><span class="n">1.</span> Spring: 40N → 8cm extension. Find k. Extension for 60N?</div>
+        <div class="pbox-q"><span class="n">2.</span> Steel wire: E=2×10¹¹Pa, L₀=2m, A=2×10⁻⁶m², F=400N. Find ΔL.</div>
+        <div class="pbox-q"><span class="n">3.</span> 4m uniform beam (300N) supported at both ends. 200N load at 1.5m from left. Find both reactions.</div>
+        <div class="pbox-q"><span class="n">4.</span> Spring k=500N/m compressed 0.2m. Find force and stored PE.</div>
+        <div class="pbox-q"><span class="n">5.</span> State the two conditions for static equilibrium of a rigid body.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MATHEMATICS ═══════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-mt">
+
+  <div class="acc-block open" style="--acc-color:var(--math)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--math-dim);color:var(--math)">G12 · 7Q</span>
+      <span class="acc-title">Statistics — Highest Priority</span>
+      <span class="acc-meta">Dispersion · Distributions · Sampling</span>
+      <span class="acc-chevron" style="transform:rotate(90deg)">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title math">Measures of Dispersion</div>
+      <div class="formula">
+        <span class="key">Range:</span> max − min<br><br>
+        <span class="key">Variance (σ²):</span> (1/n)×Σ(xᵢ−x̄)² &nbsp;|&nbsp; grouped: (1/n)×Σfᵢ(mᵢ−x̄)²<br>
+        <span class="key">Standard Deviation (σ):</span> √variance<br><br>
+        <span class="key">Mean Deviation:</span> (1/n)×Σ|xᵢ−x̄|<br><br>
+        <span class="key">IQR:</span> Q3 − Q1 &nbsp;|&nbsp; Q1 = median of lower half, Q3 = upper half<br>
+        Quartile Deviation QD = (Q3−Q1)/2<br><br>
+        <span class="key">Coefficient of Variation:</span> CV = (σ/x̄) × 100% (compare variability across datasets)<br><br>
+        <span class="key">Pearson's Skewness:</span> SK = 3(mean−median)/σ<br>
+        Positive skew: right tail, mean > median > mode<br>
+        Negative skew: left tail, mean &lt; median &lt; mode<br><br>
+        <span class="key">Frequency curves:</span> ogive (cumulative) → read off Q1 at n/4, median at n/2, Q3 at 3n/4<br>
+        <span class="key">Percentile P_k:</span> position = k×n/100
+      </div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--math)">Practice — Statistics</div>
+        <div class="pbox-q"><span class="n">1.</span> Data: 4,7,2,9,5,3,8,6,1,5. Find mean, median, mode, variance, SD, IQR.</div>
+        <div class="pbox-q"><span class="n">2.</span> Grouped: [10-20):f=5, [20-30):f=8, [30-40):f=12, [40-50):f=7. Find mean and SD.</div>
+        <div class="pbox-q"><span class="n">3.</span> Find Q1, Q2, Q3, IQR for: 3,5,7,8,11,13,15,16,20.</div>
+        <div class="pbox-q"><span class="n">4.</span> Dataset A: mean=50, SD=10. Dataset B: mean=100, SD=15. Which is more variable? Use CV.</div>
+        <div class="pbox-q"><span class="n">5.</span> Scores: 45,52,61,38,70,55,48,65,42,58. Find mean deviation and Pearson's skewness.</div>
+        <div class="pbox-q"><span class="n">6.</span> Distribution: mean=60, median=65, mode=70. Is it positively or negatively skewed?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--math)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--math-dim);color:var(--math)">G12 · 6Q</span>
+      <span class="acc-title">Introduction to Calculus</span>
+      <span class="acc-meta">Limits · Derivatives · Integration</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title math">Limits, Derivatives & Integration</div>
+      <div class="formula">
+        <span class="key">L'Hôpital (0/0 or ∞/∞):</span> lim f/g = lim f'/g'<br>
+        lim(x→0) sinx/x = 1 &nbsp;|&nbsp; lim(x→∞)(1+1/x)ˣ = e<br><br>
+        <span class="key">Derivative rules:</span><br>
+        Power: d/dx(xⁿ) = nxⁿ⁻¹ &nbsp;|&nbsp; Constant: d/dx(c) = 0<br>
+        Product: (fg)' = f'g + fg' &nbsp;|&nbsp; Quotient: (f/g)' = (f'g−fg')/g²<br>
+        Chain: d/dx[f(g(x))] = f'(g(x))·g'(x)<br>
+        d/dx(sinx)=cosx | d/dx(cosx)=−sinx | d/dx(eˣ)=eˣ | d/dx(lnx)=1/x<br><br>
+        <span class="key">Max/Min:</span> f'(c)=0 AND f''(c)&lt;0 → max | f''(c)>0 → min<br>
+        Increasing: f'(x)>0 | Decreasing: f'(x)&lt;0 | Concave up: f''(x)>0<br><br>
+        <span class="key">Integration rules:</span><br>
+        ∫xⁿdx = xⁿ⁺¹/(n+1)+C | ∫1/x dx = ln|x|+C | ∫eˣdx = eˣ+C<br>
+        ∫cosxdx = sinx+C | ∫sinxdx = −cosx+C | ∫sec²xdx = tanx+C<br><br>
+        <span class="key">Definite integral:</span> ∫ₐᵇ f(x)dx = F(b)−F(a) &nbsp;(area under curve)
+      </div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--math)">Practice — Calculus</div>
+        <div class="pbox-q"><span class="n">1.</span> Differentiate: 3x⁴−5x²+7x−2</div>
+        <div class="pbox-q"><span class="n">2.</span> Chain rule: d/dx[(2x+1)⁵]</div>
+        <div class="pbox-q"><span class="n">3.</span> Quotient rule: d/dx[(x²+1)/(x−3)]</div>
+        <div class="pbox-q"><span class="n">4.</span> Find local max/min of f(x)=x³−3x²−9x+5. Classify each.</div>
+        <div class="pbox-q"><span class="n">5.</span> Evaluate ∫(4x³−6x+1)dx and ∫₁³(2x+1)dx</div>
+        <div class="pbox-q"><span class="n">6.</span> lim(x→2)(x²−4)/(x−2) = ? &nbsp;&nbsp;lim(x→0)sin(3x)/x = ?</div>
+        <div class="pbox-q"><span class="n">7.</span> Area under f(x)=x² from x=0 to x=3.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--math)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--math-dim);color:var(--math)">G9 · 10Q</span>
+      <span class="acc-title">Regular Polygons + Congruence & Similarity</span>
+      <span class="acc-meta">Interior angles · Scale factors · Tests</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title math">Polygons & Similarity</div>
+      <div class="formula">
+        <span class="key">Sum of interior angles:</span> S = (n−2)×180°<br>
+        <span class="key">Each interior angle:</span> I = [(n−2)×180°]/n<br>
+        <span class="key">Each exterior angle:</span> E = 360°/n &nbsp;(interior + exterior = 180°)<br>
+        Interior angles: △60° | □90° | ⬠108° | ⬡120° | ⬢135°<br>
+        <span class="key">Diagonals:</span> D = n(n−3)/2<br>
+        <span class="key">Area:</span> A = (n×s²)/(4×tan(180°/n)) &nbsp;&nbsp;OR &nbsp;½×perimeter×apothem<br><br>
+        <span class="key">Congruence tests:</span> SSS | SAS | ASA | AAS | RHS<br>
+        <span class="key">Similarity tests:</span> AA | SSS similarity | SAS similarity<br><br>
+        <span class="key">Scale factor k:</span> sides ratio k | areas ratio k² | volumes ratio k³<br>
+        <span class="key">Basic proportionality (Thales):</span> line ∥ to one side divides other two proportionally
+      </div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--math)">Practice — Geometry</div>
+        <div class="pbox-q"><span class="n">1.</span> Interior angle of regular octagon + sum of all interior angles.</div>
+        <div class="pbox-q"><span class="n">2.</span> Pentagon side=6cm, apothem=4.13cm. Find area.</div>
+        <div class="pbox-q"><span class="n">3.</span> Similar triangles, sides ratio 2:5. Smaller area=24cm². Find larger area.</div>
+        <div class="pbox-q"><span class="n">4.</span> Interior angles sum to 1440°. How many sides?</div>
+        <div class="pbox-q"><span class="n">5.</span> In △ABC, DE∥BC. AD=4, DB=6, AE=5. Find EC.</div>
+        <div class="pbox-q"><span class="n">6.</span> Regular hexagon side=8cm. Find: perimeter, interior angle, diagonals count.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--math)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--math-dim);color:var(--math)">G12 · 4Q</span>
+      <span class="acc-title">Sequences & Series</span>
+      <span class="acc-meta">AP · GP · Sigma notation · Infinite series</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="formula">
+        <span class="key">AP: </span>aₙ=a₁+(n−1)d &nbsp;|&nbsp; Sₙ=n/2×[2a₁+(n−1)d]=n/2×(a₁+aₙ)<br><br>
+        <span class="key">GP: </span>aₙ=a₁×rⁿ⁻¹ &nbsp;|&nbsp; Sₙ=a₁(rⁿ−1)/(r−1) &nbsp;|&nbsp; S∞=a₁/(1−r) [|r|&lt;1]<br><br>
+        Useful sums: Σk=n(n+1)/2 | Σk²=n(n+1)(2n+1)/6 | Σk³=[n(n+1)/2]²
+      </div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--math)">Practice</div>
+        <div class="pbox-q"><span class="n">1.</span> AP: a₁=5, d=3. Find a₂₀ and S₂₀.</div>
+        <div class="pbox-q"><span class="n">2.</span> GP: a₁=2, r=3. Find a₆ and S₆.</div>
+        <div class="pbox-q"><span class="n">3.</span> GP: a₁=4, r=0.5. Find S∞.</div>
+        <div class="pbox-q"><span class="n">4.</span> AP: 4th term=11, 9th term=26. Find d and a₁.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--math)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--math-dim);color:var(--math)">G10–G12</span>
+      <span class="acc-title">Circle, Functions, Linear Programming, Matrices</span>
+      <span class="acc-meta">5+5+4+4 questions</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="sub-head">Circle Theorems (G10 — 5Q)</div>
+      <div class="formula">
+        Angle at center = 2 × angle at circumference (same arc)<br>
+        Angles in same segment = equal<br>
+        Angle in semicircle = 90°<br>
+        Cyclic quadrilateral: opposite angles sum to 180°<br>
+        Tangent ⊥ radius at contact | Two tangents from external point = equal<br>
+        Tangent-chord angle = inscribed angle in alternate segment<br><br>
+        Arc length: L = (θ/360°)×2πr &nbsp;|&nbsp; Sector area: A = (θ/360°)×πr²
+      </div>
+      <div class="sub-head">Relations & Functions (G10 — 5Q)</div>
+      <div class="formula">
+        Inverse: swap x and y, solve for y<br>
+        Composition: (f∘g)(x) = f(g(x)) — apply g first<br>
+        Even: f(−x)=f(x) [y-axis symmetry] | Odd: f(−x)=−f(x)<br>
+        Domain of √(a−x²): −√a ≤ x ≤ √a
+      </div>
+      <div class="sub-head">Linear Programming (G12 — 4Q)</div>
+      <div class="formula">
+        Max/min Z = ax+by subject to constraints<br>
+        Method: graph feasible region → find corner points → evaluate Z at each<br>
+        Optimal value ALWAYS at a corner point (extreme value theorem)
+      </div>
+      <div class="sub-head">Matrices & Determinants (G11 — 4Q)</div>
+      <div class="formula">
+        det(2×2) = ad−bc &nbsp;|&nbsp; A⁻¹ = (1/det)×[d −b; −c a]<br>
+        Cramer's Rule: x = Dx/D, y = Dy/D<br>
+        det(AB) = det(A)×det(B) | det(Aᵀ) = det(A)
+      </div>
+      <div class="sub-head">Business Math (G12 — 4Q)</div>
+      <div class="formula">
+        Compound interest: A = P(1+r/m)^(mt)<br>
+        Present value: PV = A/(1+r/m)^(mt)<br>
+        Break-even: fixed cost / (price − variable cost per unit)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BIOLOGY ════════════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-bi">
+
+  <div class="acc-block open" style="--acc-color:var(--bio)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--bio-dim);color:var(--bio)">G10 · 17Q</span>
+      <span class="acc-title">Human Biology — Body Systems</span>
+      <span class="acc-meta">Digestive · Circulatory · Respiratory · Excretory</span>
+      <span class="acc-chevron" style="transform:rotate(90deg)">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title bio">Digestive System</div>
+      <div class="formula">
+        PATH: Mouth → Oesophagus → Stomach → Small intestine → Large intestine → Rectum → Anus<br><br>
+        Mouth: salivary amylase → starch → maltose<br>
+        Stomach: HCl (kills bacteria, activates pepsinogen) + pepsin (proteins) + mucus (protection)<br>
+        Small intestine: MAIN digestion + absorption site<br>
+        &nbsp;Pancreatic juice: amylase (starch) + lipase (fats) + protease (proteins)<br>
+        &nbsp;Bile (from liver): emulsifies fats (NOT an enzyme) — stored in gall bladder<br>
+        &nbsp;Villi + microvilli: massive surface area for absorption<br>
+        &nbsp;Glucose + amino acids → blood capillaries | Fatty acids + glycerol → lacteals (lymph)<br>
+        Large intestine: reabsorbs water, forms faeces, bacteria make vitamins K and B12
+      </div>
+      <div class="sub-head">Circulatory System</div>
+      <div class="formula">
+        Double circulation: Pulmonary (heart↔lungs) + Systemic (heart↔body)<br>
+        Right atrium → Right ventricle → Lungs (gas exchange) → Left atrium → Left ventricle → Body<br><br>
+        Arteries: away from heart, thick elastic walls, high pressure<br>
+        Veins: to heart, valves prevent backflow, low pressure<br>
+        Capillaries: 1 cell thick, exchange site for gas/nutrients/waste<br><br>
+        Blood: RBC (haemoglobin + O₂) | WBC (phagocytes + lymphocytes) | Platelets (clotting) | Plasma
+      </div>
+      <div class="sub-head">Respiratory System</div>
+      <div class="formula">
+        PATH: Nose → Trachea → Bronchi → Bronchioles → Alveoli<br><br>
+        Alveoli adaptations: thin walls (1 cell), huge SA (~70m²), rich capillary supply, moist surface<br>
+        Gas exchange: O₂ diffuses alveoli→blood | CO₂ diffuses blood→alveoli<br>
+        CO₂ transport: 70% as HCO₃⁻ ions | dissolved in plasma | as carbaminohaemoglobin
+      </div>
+      <div class="sub-head">Excretory System — Nephron</div>
+      <div class="formula">
+        Nephron = functional unit of kidney (~1 million per kidney)<br><br>
+        1. Ultrafiltration (glomerulus/Bowman's capsule):<br>
+        &nbsp;&nbsp;Filtered: water, glucose, urea, salts, amino acids<br>
+        &nbsp;&nbsp;NOT filtered: RBCs, plasma proteins (too large)<br><br>
+        2. Selective reabsorption (PCT + loop of Henle):<br>
+        &nbsp;&nbsp;ALL glucose reabsorbed | Most water | Some salts | Urea stays<br><br>
+        3. Secretion (DCT): additional waste secreted into filtrate<br><br>
+        Final urine: water + urea + salts → collecting duct → ureter → bladder
+      </div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--bio)">Practice — Human Biology</div>
+        <div class="pbox-q"><span class="n">1.</span> Trace bread from mouth to large intestine. Name enzyme, substrate, product at each stage.</div>
+        <div class="pbox-q"><span class="n">2.</span> Describe 3 structural adaptations of the small intestine for absorption.</div>
+        <div class="pbox-q"><span class="n">3.</span> Explain double circulation and why it is more efficient than single circulation.</div>
+        <div class="pbox-q"><span class="n">4.</span> Describe the 3 nephron processes. What is reabsorbed? What remains in urine?</div>
+        <div class="pbox-q"><span class="n">5.</span> What is the role of bile? Which organ produces it? Is it an enzyme?</div>
+        <div class="pbox-q"><span class="n">6.</span> Compare arteries, veins, capillaries: wall, pressure, valves, direction.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--bio)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--bio-dim);color:var(--bio)">G12 · 10Q</span>
+      <span class="acc-title">Coordination & Homeostasis</span>
+      <span class="acc-meta">Neurons · Action potential · Hormones · Feedback</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title bio">Nervous System & Homeostasis</div>
+      <div class="formula">
+        <span class="key">Neuron types:</span> Sensory (receptor→CNS) | Motor (CNS→effector) | Relay (within CNS)<br><br>
+        <span class="key">Action potential:</span><br>
+        Resting: −70mV (K⁺ leaks out, Na⁺ pumped out by Na⁺/K⁺ pump)<br>
+        Depolarisation: stimulus → Na⁺ rushes IN → rises to +40mV<br>
+        Repolarisation: K⁺ rushes OUT → falls back<br>
+        Refractory: brief period no new impulse possible (all-or-nothing law)<br><br>
+        <span class="key">Synapse:</span> pre-synaptic releases neurotransmitter (ACh) → binds post-synaptic receptors → new impulse<br>
+        ACh broken down by acetylcholinesterase after use<br><br>
+        <span class="key">Reflex arc:</span> Stimulus→Receptor→Sensory→Relay(spinal cord)→Motor→Effector→Response<br>
+        Bypasses brain → faster response<br><br>
+        <span class="key">Negative feedback (homeostasis):</span> deviation detected → response OPPOSES change<br>
+        Blood glucose: high → insulin (β cells) → glycogen storage → glucose falls<br>
+        Blood glucose: low → glucagon (α cells) → glycogenolysis → glucose rises<br><br>
+        <span class="key">Thermoregulation (37°C):</span><br>
+        Too hot: vasodilation + sweating + reduced metabolic rate<br>
+        Too cold: vasoconstriction + shivering + piloerection + increased metabolic rate<br><br>
+        <span class="key">Osmoregulation — ADH:</span><br>
+        Blood concentrated → more ADH → more water reabsorbed in kidney → concentrated urine<br>
+        Blood dilute → less ADH → more water excreted → dilute urine
+      </div>
+      <div class="sub-head">Key Hormones</div>
+      <ul class="blist">
+        <li><strong>Insulin (β cells, pancreas):</strong> lowers blood glucose — promotes glycogen synthesis and glucose uptake</li>
+        <li><strong>Glucagon (α cells, pancreas):</strong> raises blood glucose — promotes glycogenolysis and gluconeogenesis</li>
+        <li><strong>ADH (posterior pituitary):</strong> increases water reabsorption in collecting duct</li>
+        <li><strong>Adrenaline (adrenal medulla):</strong> fight-or-flight: ↑heart rate, ↑blood glucose, ↓digestion</li>
+        <li><strong>Thyroxine (thyroid):</strong> controls metabolic rate, growth, development</li>
+        <li><strong>Oestrogen/Progesterone (ovaries):</strong> menstrual cycle, endometrium maintenance</li>
+      </ul>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--bio)">Practice — Coordination</div>
+        <div class="pbox-q"><span class="n">1.</span> Describe action potential: resting → depolarisation → repolarisation. Ion movements.</div>
+        <div class="pbox-q"><span class="n">2.</span> Draw and label a reflex arc. Why is it faster than voluntary response?</div>
+        <div class="pbox-q"><span class="n">3.</span> Explain negative feedback using blood glucose regulation.</div>
+        <div class="pbox-q"><span class="n">4.</span> Compare Type 1 and Type 2 diabetes: cause, mechanism, treatment.</div>
+        <div class="pbox-q"><span class="n">5.</span> What happens to the body when core temperature rises? List 4 responses.</div>
+        <div class="pbox-q"><span class="n">6.</span> Role of ADH in osmoregulation. What happens when blood becomes too concentrated?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--bio)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--bio-dim);color:var(--bio)">G11 · 16Q</span>
+      <span class="acc-title">Musculoskeletal & Reproductive System</span>
+      <span class="acc-meta">Bone · Joints · Muscle types · Menstrual cycle</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="section-title bio">Musculoskeletal System</div>
+      <div class="formula">
+        <span class="key">3 muscle types:</span><br>
+        Skeletal: striated, voluntary, multinucleate, attached to bone via tendons<br>
+        Smooth: non-striated, involuntary, spindle-shaped, in hollow organ walls<br>
+        Cardiac: striated, INVOLUNTARY, intercalated discs, only in heart<br><br>
+        <span class="key">Antagonistic pairs:</span> muscles only pull, never push<br>
+        Biceps contracts (arm bends) → triceps relaxes | Triceps contracts → biceps relaxes<br><br>
+        <span class="key">Joint types:</span> Hinge (elbow, knee) | Ball-and-socket (hip, shoulder) | Pivot (atlas-axis)<br>
+        Synovial joint: articular cartilage + synovial fluid (lubrication)<br>
+        Ligaments: bone to bone | Tendons: muscle to bone
+      </div>
+      <div class="sub-head">Reproductive System</div>
+      <div class="formula">
+        <span class="key">Male path:</span> Testes (seminiferous tubules → sperm + testosterone) → Epididymis → Vas deferens → Urethra<br><br>
+        <span class="key">Female path:</span> Ovaries → Fallopian tubes (fertilisation here) → Uterus → Vagina<br><br>
+        <span class="key">Menstrual cycle (~28 days):</span><br>
+        Day 1-5: Menstruation (endometrium shed)<br>
+        Day 1-13: FSH → follicle grows → oestrogen → endometrium thickens<br>
+        Day 14: LH surge → OVULATION (egg released)<br>
+        Day 15-28: Corpus luteum → progesterone → maintains endometrium<br>
+        No fertilisation → corpus luteum degenerates → progesterone falls → menstruation<br><br>
+        Fertilisation: in fallopian tube | Implantation: in uterine wall (~day 7)<br>
+        Placenta: gas/nutrient/waste exchange, produces hCG (maintains corpus luteum)
+      </div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--bio)">Practice</div>
+        <div class="pbox-q"><span class="n">1.</span> Compare 3 muscle types: location, striations, voluntary/involuntary.</div>
+        <div class="pbox-q"><span class="n">2.</span> Trace sperm from production to fertilisation. Every structure.</div>
+        <div class="pbox-q"><span class="n">3.</span> Describe the menstrual cycle. Which hormones and what do they do?</div>
+        <div class="pbox-q"><span class="n">4.</span> Where does fertilisation occur? Where implantation?</div>
+        <div class="pbox-q"><span class="n">5.</span> What is cardiac muscle? What makes it unique among muscle types?</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--bio)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--bio-dim);color:var(--bio)">G9 · 13Q</span>
+      <span class="acc-title">Classification of Living Things</span>
+      <span class="acc-meta">5 Kingdoms · Binomial · Viruses</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="formula">
+        <span class="key">Hierarchy:</span> Domain→Kingdom→Phylum→Class→Order→Family→Genus→Species<br>
+        "Dear King Philip Came Over For Good Soup"<br><br>
+        <span class="key">Binomial:</span> Genus species (e.g. Homo sapiens) — Genus capitalised, italicised<br><br>
+        <span class="key">Monera:</span> prokaryotes, no nucleus, cell wall (peptidoglycan), binary fission. E.g. bacteria<br>
+        <span class="key">Protista:</span> unicellular eukaryotes. Amoeba (pseudopods), Paramecium (cilia), Euglena, Plasmodium<br>
+        <span class="key">Fungi:</span> cell wall of CHITIN, heterotrophs (absorptive), decomposers. Mushrooms, yeasts, moulds<br>
+        <span class="key">Plantae:</span> cell wall CELLULOSE, autotrophs, chlorophyll. Mosses, ferns, conifers, flowering plants<br>
+        <span class="key">Animalia:</span> no cell wall, heterotrophs, motile. All animals<br><br>
+        <span class="key">Viruses:</span> NOT alive — no cells, no metabolism, no independent reproduction, DNA or RNA only
+      </div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--bio)">Practice</div>
+        <div class="pbox-q"><span class="n">1.</span> Cell wall composition: bacteria vs fungi vs plants.</div>
+        <div class="pbox-q"><span class="n">2.</span> Why are viruses not in any kingdom? List 3 properties they lack.</div>
+        <div class="pbox-q"><span class="n">3.</span> An organism: multicellular, chitin cell wall, absorbs dead matter. Which kingdom?</div>
+        <div class="pbox-q"><span class="n">4.</span> Give the full classification for Homo sapiens from Kingdom to Species.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acc-block" style="--acc-color:var(--bio)">
+    <div class="acc-head" onclick="tog(this.parentElement)">
+      <span class="acc-badge" style="background:var(--bio-dim);color:var(--bio)">G9–G12</span>
+      <span class="acc-title">Ecology, Population & Climate Change</span>
+      <span class="acc-meta">G9(12Q) + G10(15Q) + G11(13Q) + G12(4Q)</span>
+      <span class="acc-chevron">▶</span>
+    </div>
+    <div class="acc-body">
+      <div class="sub-head">Species Interactions (G10 — 15Q)</div>
+      <div class="formula">
+        Predation(+/−) | Mutualism(+/+) | Commensalism(+/0) | Parasitism(+/−) | Competition(−/−)<br><br>
+        10% rule: only ~10% energy transfers per trophic level<br>
+        Logistic growth: dN/dt = rN×(K−N)/K | K = carrying capacity (S-curve)<br>
+        Competitive exclusion: two species cannot stably share identical niche<br>
+        Density-dependent: disease, food, predation | Density-independent: disasters, climate
+      </div>
+      <div class="sub-head">Biogeochemical Cycles (G9 — 12Q)</div>
+      <div class="formula">
+        Nitrogen cycle: fixation (Rhizobium) → nitrification (Nitrosomonas) → assimilation → denitrification → ammonification<br>
+        Carbon cycle: photosynthesis (fix CO₂) ↔ respiration/combustion/decomposition (release CO₂)
+      </div>
+      <div class="sub-head">Population & Natural Resources (G11 — 13Q)</div>
+      <div class="formula">
+        Doubling time: t = 70 / growth rate (%)<br>
+        Demographic transition: 4 stages (high/high → high/falling → falling/low → low/low)<br>
+        Renewable: solar, wind, timber | Non-renewable: fossil fuels, minerals
+      </div>
+      <div class="sub-head">Climate Change (G12 — 4Q)</div>
+      <div class="formula">
+        GHGs: CO₂ (combustion), CH₄ (agriculture/landfills), N₂O (fertilisers)<br>
+        Effects: sea level rise, glacial retreat, coral bleaching, species extinction, extreme weather<br>
+        Paris Agreement: limit warming to 1.5–2°C above pre-industrial levels
+      </div>
+      <div class="pbox">
+        <div class="pbox-head" style="color:var(--bio)">Practice — Ecology</div>
+        <div class="pbox-q"><span class="n">1.</span> 100,000 kJ at producer level. Energy at tertiary consumer?</div>
+        <div class="pbox-q"><span class="n">2.</span> Explain the nitrogen cycle: 4 main processes + bacteria involved.</div>
+        <div class="pbox-q"><span class="n">3.</span> Population growing at 2.5%/year. Calculate doubling time.</div>
+        <div class="pbox-q"><span class="n">4.</span> List 4 effects of climate change on biodiversity.</div>
+        <div class="pbox-q"><span class="n">5.</span> K=500, N=200, r=0.3. Find dN/dt using logistic model.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('panel-' + id).classList.add('on');
+  btn.classList.add('on');
+}
+function tog(block) {
+  block.classList.toggle('open');
+  const ch = block.querySelector('.acc-chevron');
+  ch.style.transform = block.classList.contains('open') ? 'rotate(90deg)' : '';
+}
+</script>
+</body>
+</html>
